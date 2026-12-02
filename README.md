@@ -164,6 +164,8 @@ kira/
 ├── scripts/
 │   ├── generate_data.py      # Synthetic data: 10 docs, 90-day metrics, compliance examples
 │   ├── ingest_docs.py        # Chunk + embed + load into vector store
+│   ├── run_eval.py           # One command: benchmark + Ragas, results saved to results/eval/
+│   ├── eval_38_query_experiment.py  # 38-query retrieval benchmark (configs A / D1 / D2)
 │   ├── run_pipeline.py       # Full agent pipeline with memory + cost summary
 │   ├── pull_data_from_s3.py  # Container startup: pull data, ingest if Pinecone empty
 │   └── eval_retrieval.py     # Live Ragas eval — quality gate against thresholds
@@ -172,6 +174,13 @@ kira/
 │   ├── nginx.conf            # Reverse proxy config with timeout tuning
 │   ├── kira-api.service      # systemd service — restart on crash, boot on start
 │   └── deploy.sh             # One-shot setup script for fresh Ubuntu instance
+├── data/
+│   └── eval_set_38_audited.json  # Benchmark queries + ground-truth chunk IDs
+├── results/
+│   └── eval/                 # Output of make eval
+├── EVALUATION.md             # Evaluation write-up
+├── Makefile                  # make eval, make ingest, make test, ...
+├── .env.example              # Environment variable template
 ├── Dockerfile                # Container — pulls data from S3 at startup
 └── requirements.txt          # Direct dependencies only (not pip freeze)
 ```
@@ -180,19 +189,21 @@ kira/
 
 ## Running Locally
 
-**Prerequisites:** Python 3.10+, OpenAI API key, Pinecone account
+**Prerequisites:** Python 3.10 (tested; Python 3.13 fails to resolve the pinned dependencies), OpenAI API key.
+Pinecone is only needed for the production backend, not for the retrieval evaluation.
+The first evaluation run downloads the cross-encoder reranker from HuggingFace, so it needs internet access.
 
 ```bash
 # Clone and set up environment
-git clone https://github.com/YOUR_USERNAME/kira.git
+git clone https://github.com/Ogeanni/kira.git
 cd kira
 conda create -n kira python=3.10 -y
 conda activate kira
 pip install -r requirements.txt
 
 # Configure
-cp .env.template .env
-# Add your API keys to .env
+cp .env.example .env
+# Add your API keys to .env (OPENAI_API_KEY is required for the evaluation)
 
 # Generate synthetic data
 python scripts/generate_data.py
@@ -208,6 +219,28 @@ python scripts/run_pipeline.py --client lumina
 # Run the Streamlit UI
 streamlit run output/app.py
 ```
+
+### Run the retrieval evaluation
+
+```bash
+make eval
+# same as: python scripts/run_eval.py
+# options: --skip-benchmark | --skip-ragas | --out-dir PATH
+# To keep the Ragas step off Pinecone: VECTOR_STORE_BACKEND=chromadb make eval
+```
+
+Outputs are written to `results/eval/`:
+
+| File                       | Contents                                          |
+|----------------------------|---------------------------------------------------|
+| `benchmark_per_query.csv`  | One row per (config, query) for the 38-query benchmark |
+| `benchmark_summary.csv`    | Metrics per config                                |
+| `benchmark_full.json`      | Full benchmark output                             |
+| `ragas_scores.json`        | Aggregate Ragas scores, thresholds, gate result   |
+| `ragas_per_question.csv`   | Per-question Ragas scores                         |
+| `run_info.json`            | Models, backend and package versions used         |
+
+The command exits with code 1 if the Ragas quality gate fails; results are still saved.
 
 ---
 

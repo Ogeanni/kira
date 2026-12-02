@@ -45,3 +45,5 @@ htmlcov/
 
 # LangSmith / tracing local cache
 .langsmith/
+# Allow the committed template
+!.env.example

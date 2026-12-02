@@ -312,16 +312,17 @@ def stratified_report(results, dimension):
 
 # ── Main ──────────────────────────────────────────────────────────────
 
-if __name__ == "__main__":
-    # Load data
-    with open('data/chunks/sentence_window.json') as f:
+def main(results_path: Path = None) -> dict:
+    """Runs A/D1/D2, prints the report, saves full results as JSON, returns them."""
+    # Load data (paths anchored to the repo root, not the working directory)
+    with open(ROOT / 'data' / 'chunks' / 'sentence_window.json') as f:
         all_chunks = json.load(f)
     global_chunks = [c for c in all_chunks if c.get('client') == 'global']
 
-    with open('data/eval_set_38_audited.json') as f:
+    with open(ROOT / 'data' / 'eval_set_38_audited.json') as f:
         eval_set = json.load(f)
 
-    raw_dir = Path('data/raw')
+    raw_dir = ROOT / 'data' / 'raw'
 
     print(f"Global chunks : {len(global_chunks)}")
     print(f"Eval queries  : {len(eval_set)}")
@@ -397,14 +398,21 @@ if __name__ == "__main__":
     stratified_report(results, "document_id")
 
     # Save full results
-    out_path = Path("data/eval_38_results.json")
+    out_path = Path(results_path) if results_path else ROOT / "data" / "eval_38_results.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    slim = {
+        k: {
+            "config": v["config"],
+            "metrics": v["metrics"],
+            "per_query": v["per_query"],
+        }
+        for k, v in results.items()
+    }
     with open(out_path, "w") as f:
-        json.dump({
-            k: {
-                "config": v["config"],
-                "metrics": v["metrics"],
-                "per_query": v["per_query"],
-            }
-            for k, v in results.items()
-        }, f, indent=2)
+        json.dump(slim, f, indent=2)
     print(f"\nFull results → {out_path}")
+    return slim
+
+
+if __name__ == "__main__":
+    main()

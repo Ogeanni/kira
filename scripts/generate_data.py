@@ -420,6 +420,36 @@ wrong customer who then returns the product.
 [00:20] Maryann: Our brand name is PeakGear — capital P capital G, two
 words. Never peakgear as one lowercase word.
 """,
+     },
+    {
+        "filename": "transcript_onboarding_lumina.txt",
+        "doc_type": "transcript",
+        "client": "lumina",
+        "content": """
+MEETING TRANSCRIPT — Client Onboarding Call
+Client: Lumina Home Lighting | Date: 2024-01-24 | Duration: 41 minutes
+Attendees: Sarah (Account Manager), David (Client CEO)
+[00:04] David: We sell decorative pendant lights. Our hero ASIN is
+B0CK2L9MNP — brushed brass finish, mid-century modern style. It accounts
+for 55% of our revenue. We need it ranked in the top 5 for pendant
+light living room.
+[00:08] David: We are not a budget brand. Do not compete on price. Our
+ASP is 38 dollars and we want to keep it there. Never discount more
+than 10 percent without my approval — it damages brand perception.
+[00:12] David: Compliance is important to us. Never say energy efficient
+unless we have the certification on file. Do not say flicker-free —
+we had a listing suppressed last year because of that claim. Do not
+use chemical-free or eco-friendly without approved certification.
+[00:17] David: Our main image was flagged in January for an off-white
+background. That caused a 2-day suppression and sessions dropped 89%.
+Always verify the main image is pure white background before going live.
+[00:22] David: Our ACOS target is 30 percent. Break-even is 38 percent.
+Never let ACOS exceed 38 for more than 3 days without escalating to me.
+[00:28] David: We sell through Amazon US only. Do not run campaigns on
+international marketplaces — we had a VAT compliance issue last year.
+[00:33] David: Brand name is Lumina — capital L, no other capitalisation.
+Never LuminaLights or LUMINA. The trademark is on the single word.
+""",
     },
 ]
 

@@ -1,0 +1,13 @@
+{
+  "strategy": "sentence_window",
+  "backend": "PineconeStore",
+  "n_questions": 5,
+  "faithfulness": 1.0,
+  "answer_relevancy": 0.7678081615178216,
+  "context_precision": 0.7566666666135833,
+  "thresholds": {
+    "faithfulness": 0.85,
+    "context_precision": 0.8
+  },
+  "gate_passed": false
+}

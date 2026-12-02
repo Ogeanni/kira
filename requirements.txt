@@ -28,7 +28,7 @@ mcp==1.26.0
 
 # Data
 pandas==2.3.3
-numpy==1.26.4
+numpy>=1.22.5
 
 # AWS
 boto3
@@ -59,3 +59,6 @@ reportlab==4.4.1
 
 # Qdrant (for memory server mode)
 qdrant-client==1.19.0
+
+# Pinned: pyarrow 26.0.1 (unpinned latest at time of testing) requires NumPy 2 and breaks `import datasets` with numpy==1.26.4
+pyarrow==21.0.0

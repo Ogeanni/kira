@@ -2,7 +2,7 @@
 # Run any command with: make <target>
 # Example: make generate-data
 
-.PHONY: help setup generate-data ingest eval-chunking run-pipeline test clean
+.PHONY: help eval setup generate-data ingest eval-chunking run-pipeline test clean
 
 help:
 	@echo ""
@@ -13,6 +13,7 @@ help:
 	@echo "  make ingest          Chunk + embed + load into vector store"
 	@echo "  make eval-chunking   Benchmark chunking strategies with Ragas"
 	@echo "  make run-pipeline    Run the full agent pipeline"
+	@echo "  make eval            Run retrieval benchmark + Ragas, save results to results/eval/"
 	@echo "  make test            Run all tests"
 	@echo "  make clean           Remove generated data and caches"
 	@echo ""
@@ -40,3 +41,5 @@ clean:
 	find . -name "*.pyc" -delete
 	rm -rf data/chunks/* data/embeddings/* data/chroma/*
 	@echo "Cleaned generated artifacts. Raw data preserved."
+eval:
+	python scripts/run_eval.py

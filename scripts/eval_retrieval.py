@@ -117,10 +117,15 @@ def generate_answer(question: str, contexts: list[str]) -> str:
     return response.choices[0].message.content
 
 
-def run_eval() -> dict:
+def run_eval(out_dir: Path = None, enforce_gate: bool = True) -> dict:
     """
     Runs Ragas evaluation against the live vector store.
-    Returns scores dict. Exits with code 1 if below threshold.
+    Returns scores dict. Exits with code 1 if below threshold
+    (unless enforce_gate=False, which the one-command runner uses so it
+    can still save results when the gate fails).
+
+    out_dir: if given, results are written there (ragas_scores.json and
+             ragas_per_question.csv) instead of data/live_eval_results.json.
     """
     print(f"\nRunning live retrieval eval...")
     print(f"Backend  : {type(retriever.store).__name__}")
@@ -180,34 +185,44 @@ def run_eval() -> dict:
     )
 
     # Save results
-    out_path = settings.data_dir / "live_eval_results.json"
-    with open(out_path, "w") as f:
-        json.dump({
-            "strategy": settings.chunking_strategy,
-            "backend": type(retriever.store).__name__,
-            "faithfulness": faith,
-            "answer_relevancy": relevancy,
-            "context_precision": precision,
-            "thresholds": {
-                "faithfulness": settings.ragas_faithfulness_threshold,
-                "context_precision": settings.ragas_context_precision_threshold,
-            },
-        }, f, indent=2)
-    print(f"\nResults saved → {out_path}")
-
-    # Quality gate — exit 1 if below threshold
     passed = (
         faith >= settings.ragas_faithfulness_threshold
         and precision >= settings.ragas_context_precision_threshold
     )
+    payload = {
+        "strategy": settings.chunking_strategy,
+        "backend": type(retriever.store).__name__,
+        "n_questions": len(EVAL_SET),
+        "faithfulness": float(faith),
+        "answer_relevancy": float(relevancy),
+        "context_precision": float(precision),
+        "thresholds": {
+            "faithfulness": settings.ragas_faithfulness_threshold,
+            "context_precision": settings.ragas_context_precision_threshold,
+        },
+        "gate_passed": passed,
+    }
+    if out_dir is not None:
+        out_dir = Path(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / "ragas_scores.json"
+        # Per-question scores (one row per EVAL_SET question)
+        scores.to_pandas().to_csv(out_dir / "ragas_per_question.csv", index=False)
+    else:
+        out_path = settings.data_dir / "live_eval_results.json"
+    with open(out_path, "w") as f:
+        json.dump(payload, f, indent=2, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+    print(f"\nResults saved → {out_path}")
 
+    # Quality gate — exit 1 if below threshold
     if passed:
         print(f"\nQuality gate: PASSED")
     else:
         print(f"\nQuality gate: FAILED")
         print(f"  One or more metrics below threshold.")
         print(f"  Check your chunking strategy and re-ingest if needed.")
-        sys.exit(1)
+        if enforce_gate:
+            sys.exit(1)
 
     return dict(scores)
 
